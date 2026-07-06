@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin — Mani Digital & Frame World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --white:#ffffff; --ivory:#fbf8f2; --ivory-deep:#f3ecdd;
+    --gold:#c9a227; --gold-light:#e6cd7a; --gold-dark:#8a6d1f;
+    --ink:#221d13; --gray:#79715f; --line:rgba(201,162,39,0.35);
+    --danger:#a33a2e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0; background:var(--ivory); color:var(--ink);
+    font-family:'Jost', sans-serif; line-height:1.6;
+  }
+  h1,h2,h3,.display{font-family:'Playfair Display', serif; font-weight:600; margin:0;}
+  button{font-family:inherit; cursor:pointer;}
+  input, select, textarea{font-family:inherit;}
+  .eyebrow{font-size:11px; letter-spacing:0.28em; text-transform:uppercase; color:var(--gold-dark); font-weight:500;}
+
+  /* ---------- login ---------- */
+  #loginScreen{
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  .login-box{
+    background:var(--white); border:1px solid var(--line); max-width:400px; width:100%;
+    padding:44px 36px; position:relative;
+  }
+  .login-box::before, .login-box::after{
+    content:""; position:absolute; width:22px; height:22px; border:2px solid var(--gold);
+  }
+  .login-box::before{top:-1px;left:-1px;border-right:none;border-bottom:none;}
+  .login-box::after{bottom:-1px;right:-1px;border-left:none;border-top:none;}
+  .login-mark{
+    width:50px; height:50px; border:1.5px solid var(--gold); margin:0 auto 22px;
+    display:flex; align-items:center; justify-content:center; transform:rotate(45deg);
+  }
+  .login-mark span{transform:rotate(-45deg); font-family:'Playfair Display',serif; font-weight:700; color:var(--gold-dark); font-size:19px;}
+  .login-box h1{text-align:center; font-size:22px; margin-bottom:4px;}
+  .login-box p.sub{text-align:center; color:var(--gray); font-size:13px; margin-bottom:28px;}
+  .field{margin-bottom:16px;}
+  .field label{display:block; font-size:11.5px; letter-spacing:0.06em; text-transform:uppercase; color:var(--gray); margin-bottom:6px;}
+  .field input, .field select, .field textarea{
+    width:100%; padding:12px 14px; border:1px solid var(--line); background:var(--ivory); font-size:14px; color:var(--ink);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{outline:2px solid var(--gold); outline-offset:1px; background:var(--white);}
+  .field textarea{resize:vertical; min-height:70px;}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    padding:13px 24px; font-size:12.5px; letter-spacing:0.12em; text-transform:uppercase;
+    border:1px solid var(--ink); background:var(--ink); color:var(--white); transition:all .2s ease;
+  }
+  .btn:hover{background:transparent; color:var(--ink);}
+  .btn.gold{border-color:var(--gold); background:var(--gold); color:var(--ink);}
+  .btn.gold:hover{background:transparent; color:var(--gold-dark);}
+  .btn.full{width:100%;}
+  .btn.danger{border-color:var(--danger); background:transparent; color:var(--danger);}
+  .btn.danger:hover{background:var(--danger); color:var(--white);}
+  .btn.ghost{border-color:var(--line); background:transparent; color:var(--ink);}
+  .btn.small{padding:8px 14px; font-size:11px;}
+  .error-msg{color:var(--danger); font-size:12.5px; margin-top:10px; display:none;}
+
+  /* ---------- dashboard shell ---------- */
+  #dashboard{display:none;}
+  .topbar{
+    background:var(--white); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; justify-content:space-between;
+    padding:16px 28px; position:sticky; top:0; z-index:20;
+  }
+  .topbar .brand{display:flex; align-items:center; gap:12px;}
+  .topbar .mark{width:36px;height:36px; border:1.5px solid var(--gold); display:flex; align-items:center; justify-content:center; transform:rotate(45deg);}
+  .topbar .mark span{transform:rotate(-45deg); font-family:'Playfair Display',serif; color:var(--gold-dark); font-weight:700;}
+  .topbar .name{font-family:'Playfair Display',serif; font-size:17px;}
+  .topbar .name small{display:block; font-size:10px; letter-spacing:0.2em; color:var(--gold-dark); font-family:'Jost',sans-serif;}
+  .topbar-right{display:flex; align-items:center; gap:16px; font-size:13px; color:var(--gray);}
+
+  .wrap{max-width:1180px; margin:0 auto; padding:36px 28px 80px;}
+  .layout{display:grid; grid-template-columns:380px 1fr; gap:32px; align-items:start;}
+
+  .panel{background:var(--white); border:1px solid var(--line); padding:28px;}
+  .panel h2{font-size:19px; margin-bottom:4px;}
+  .panel .sub{font-size:13px; color:var(--gray); margin-bottom:22px;}
+
+  .stats-row{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:28px;}
+  .stat-card{background:var(--white); border:1px solid var(--line); padding:18px 20px;}
+  .stat-card strong{font-family:'Playfair Display',serif; font-size:26px; display:block;}
+  .stat-card span{font-size:11.5px; color:var(--gray); letter-spacing:0.05em; text-transform:uppercase;}
+
+  .toolbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px; gap:12px; flex-wrap:wrap;}
+  .toolbar input{padding:10px 14px; border:1px solid var(--line); background:var(--white); font-size:13.5px; min-width:220px;}
+
+  table{width:100%; border-collapse:collapse; background:var(--white);}
+  thead th{
+    text-align:left; font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+    color:var(--gold-dark); padding:12px 14px; border-bottom:1px solid var(--line);
+  }
+  tbody td{padding:14px; border-bottom:1px solid var(--ivory-deep); font-size:13.5px; vertical-align:middle;}
+  tbody tr:hover{background:var(--ivory);}
+  .prod-thumb{width:44px; height:44px; background:var(--ivory-deep); flex-shrink:0; display:flex; align-items:center; justify-content:center; overflow:hidden;}
+  .prod-thumb img{width:100%; height:100%; object-fit:cover;}
+  .prod-name-cell{display:flex; align-items:center; gap:12px;}
+  .prod-name-cell .n{font-family:'Playfair Display',serif; font-weight:600;}
+  .prod-name-cell .c{font-size:11.5px; color:var(--gray);}
+  .badge{display:inline-block; padding:4px 10px; font-size:10.5px; letter-spacing:0.05em; text-transform:uppercase; border:1px solid var(--line);}
+  .badge.in{color:#3f7d4f; border-color:#3f7d4f;}
+  .badge.out{color:var(--danger); border-color:var(--danger);}
+  .row-actions{display:flex; gap:8px;}
+  .icon-link{width:30px; height:30px; border:1px solid var(--line); background:var(--white); display:flex; align-items:center; justify-content:center; font-size:13px;}
+  .icon-link:hover{border-color:var(--gold);}
+  .empty-state{text-align:center; padding:50px 20px; color:var(--gray);}
+
+  .toast{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--white); padding:14px 26px; font-size:13.5px;
+    z-index:80; opacity:0; transition:all .3s ease; pointer-events:none; border-left:3px solid var(--gold);
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .toast.error{border-left-color:var(--danger);}
+
+  @media (max-width: 920px){
+    .layout{grid-template-columns:1fr;}
+    .stats-row{grid-template-columns:1fr;}
+    table, thead, tbody, th, td, tr{display:block;}
+    thead{display:none;}
+    tbody tr{border:1px solid var(--line); margin-bottom:12px; padding:10px;}
+    tbody td{border:none; display:flex; justify-content:space-between; gap:10px;}
+    tbody td::before{content: attr(data-label); font-size:11px; text-transform:uppercase; color:var(--gray); letter-spacing:0.05em;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOGIN ===================== -->
+<div id="loginScreen">
+  <div class="login-box">
+    <div class="login-mark"><span>M</span></div>
+    <h1>Admin Access</h1>
+    <p class="sub">Mani Digital &amp; Frame World — Product Manager</p>
+    <div class="field">
+      <label>Email</label>
+      <input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input id="loginPassword" type="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn gold full" id="loginBtn">Sign In</button>
+    <p class="error-msg" id="loginError">Incorrect email or password. Please try again.</p>
+    <p style="font-size:11.5px; color:var(--gray); margin-top:20px; text-align:center;">
+      Admin users are created in Firebase Console → Authentication → Users.
+    </p>
+  </div>
+</div>
+
+<!-- ===================== DASHBOARD ===================== -->
+<div id="dashboard">
+  <div class="topbar">
+    <div class="brand">
+      <div class="mark"><span>M</span></div>
+      <div class="name">Mani Digital &amp; Frame World<small>ADMIN PANEL</small></div>
+    </div>
+    <div class="topbar-right">
+      <span id="adminEmailLabel"></span>
+      <button class="btn ghost small" id="logoutBtn">Sign Out</button>
+      <a class="btn small" href="index.html" target="_blank" style="text-decoration:none;">View Store</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats-row">
+      <div class="stat-card"><strong id="statTotal">0</strong><span>Total Products</span></div>
+      <div class="stat-card"><strong id="statInStock">0</strong><span>In Stock</span></div>
+      <div class="stat-card"><strong id="statOut">0</strong><span>Out of Stock</span></div>
+    </div>
+
+    <div class="layout">
+      <!-- Add / Edit form -->
+      <div class="panel">
+        <h2 id="formTitle">Add New Item</h2>
+        <p class="sub">Add a catalogue item with its price. Customers see this instantly on the storefront.</p>
+        <div class="field">
+          <label>Item Name</label>
+          <input id="pName" type="text" placeholder="e.g. Classic Gold Photo Frame">
+        </div>
+        <div class="field">
+          <label>Category</label>
+          <input id="pCategory" type="text" placeholder="e.g. Photo Frames, Wall Art, Digital Prints" list="catList">
+          <datalist id="catList"></datalist>
+        </div>
+        <div class="field">
+          <label>Price (₹)</label>
+          <input id="pPrice" type="number" min="0" placeholder="e.g. 499">
+        </div>
+        <div class="field">
+          <label>Description</label>
+          <textarea id="pDescription" placeholder="Size, material, finish, occasion..."></textarea>
+        </div>
+        <div class="field">
+          <label>Image URL (optional)</label>
+          <input id="pImage" type="text" placeholder="https://...">
+        </div>
+        <div class="field">
+          <label>Availability</label>
+          <select id="pStock">
+            <option value="true">In Stock</option>
+            <option value="false">Out of Stock</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn gold full" id="saveBtn">Add Item</button>
+          <button class="btn ghost" id="cancelEditBtn" style="display:none;">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Product table -->
+      <div class="panel">
+        <div class="toolbar">
+          <h2 style="font-size:17px;">Catalogue</h2>
+          <input id="searchInput" type="text" placeholder="Search items...">
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productTableBody"></tbody>
+        </table>
+        <div class="empty-state" id="emptyState" style="display:none;">
+          No products yet — add your first item using the form on the left.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {
+  watchAuth, adminLogin, adminLogout,
+  listenToProducts, addProduct, updateProduct, deleteProduct
+} from "./firebase-config.js";
+
+const loginScreen = document.getElementById("loginScreen");
+const dashboard = document.getElementById("dashboard");
+const loginError = document.getElementById("loginError");
+
+// ---------- Auth ----------
+document.getElementById("loginBtn").addEventListener("click", async ()=>{
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  loginError.style.display = "none";
+  try{
+    await adminLogin(email, password);
+  }catch(err){
+    console.error(err);
+    loginError.style.display = "block";
+  }
+});
+
+document.getElementById("logoutBtn").addEventListener("click", ()=> adminLogout());
+
+watchAuth((user)=>{
+  if(user){
+    loginScreen.style.display = "none";
+    dashboard.style.display = "block";
+    document.getElementById("adminEmailLabel").textContent = user.email;
+    startProductListener();
+  } else {
+    loginScreen.style.display = "flex";
+    dashboard.style.display = "none";
+  }
+});
+
+// ---------- Product management ----------
+let products = [];
+let editingId = null;
+let listenerStarted = false;
+
+function startProductListener(){
+  if(listenerStarted) return;
+  listenerStarted = true;
+  listenToProducts(
+    (items)=>{ products = items; renderTable(); renderStats(); renderCategoryList(); },
+    ()=> showToast("Could not load products — check your Firebase config", true)
+  );
+}
+
+function renderStats(){
+  document.getElementById("statTotal").textContent = products.length;
+  document.getElementById("statInStock").textContent = products.filter(p=>p.inStock!==false).length;
+  document.getElementById("statOut").textContent = products.filter(p=>p.inStock===false).length;
+}
+
+function renderCategoryList(){
+  const cats = [...new Set(products.map(p=>p.category).filter(Boolean))];
+  document.getElementById("catList").innerHTML = cats.map(c=>`<option value="${c}">`).join("");
+}
+
+function renderTable(){
+  const term = document.getElementById("searchInput").value.trim().toLowerCase();
+  const tbody = document.getElementById("productTableBody");
+  const filtered = products.filter(p =>
+    !term || p.name.toLowerCase().includes(term) || (p.category||"").toLowerCase().includes(term)
+  );
+  document.getElementById("emptyState").style.display = filtered.length ? "none" : "block";
+
+  tbody.innerHTML = filtered.map(p => `
+    <tr>
+      <td data-label="Item">
+        <div class="prod-name-cell">
+          <div class="prod-thumb">${p.image ? `<img src="${p.image}" alt="">` : ""}</div>
+          <div><div class="n">${p.name}</div><div class="c">${p.description ? p.description.slice(0,40) : ""}</div></div>
+        </div>
+      </td>
+      <td data-label="Category">${p.category || "General"}</td>
+      <td data-label="Price">₹${Number(p.price).toLocaleString("en-IN")}</td>
+      <td data-label="Status"><span class="badge ${p.inStock===false ? 'out':'in'}">${p.inStock===false ? 'Out of stock':'In stock'}</span></td>
+      <td data-label="Actions">
+        <div class="row-actions">
+          <button class="icon-link" data-act="edit" data-id="${p.id}" title="Edit">✎</button>
+          <button class="icon-link" data-act="toggle" data-id="${p.id}" title="Toggle stock">⇄</button>
+          <button class="icon-link" data-act="delete" data-id="${p.id}" title="Delete">🗑</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+
+  tbody.querySelectorAll("[data-act]").forEach(btn=>{
+    btn.addEventListener("click", ()=> handleRowAction(btn.dataset.act, btn.dataset.id));
+  });
+}
+
+document.getElementById("searchInput").addEventListener("input", renderTable);
+
+async function handleRowAction(act, id){
+  const product = products.find(p=>p.id===id);
+  if(!product) return;
+
+  if(act === "edit"){
+    editingId = id;
+    document.getElementById("formTitle").textContent = "Edit Item";
+    document.getElementById("pName").value = product.name || "";
+    document.getElementById("pCategory").value = product.category || "";
+    document.getElementById("pPrice").value = product.price || "";
+    document.getElementById("pDescription").value = product.description || "";
+    document.getElementById("pImage").value = product.image || "";
+    document.getElementById("pStock").value = product.inStock===false ? "false" : "true";
+    document.getElementById("saveBtn").textContent = "Save Changes";
+    document.getElementById("cancelEditBtn").style.display = "inline-flex";
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  if(act === "toggle"){
+    try{
+      await updateProduct(id, { inStock: !(product.inStock!==false) });
+      showToast(`${product.name} marked as ${product.inStock!==false ? 'out of stock':'in stock'}`);
+    }catch(err){ console.error(err); showToast("Could not update item", true); }
+  }
+
+  if(act === "delete"){
+    if(confirm(`Delete "${product.name}"? This can't be undone.`)){
+      try{
+        await deleteProduct(id);
+        showToast(`${product.name} deleted`);
+      }catch(err){ console.error(err); showToast("Could not delete item", true); }
+    }
+  }
+}
+
+document.getElementById("cancelEditBtn").addEventListener("click", resetForm);
+
+function resetForm(){
+  editingId = null;
+  document.getElementById("formTitle").textContent = "Add New Item";
+  document.getElementById("pName").value = "";
+  document.getElementById("pCategory").value = "";
+  document.getElementById("pPrice").value = "";
+  document.getElementById("pDescription").value = "";
+  document.getElementById("pImage").value = "";
+  document.getElementById("pStock").value = "true";
+  document.getElementById("saveBtn").textContent = "Add Item";
+  document.getElementById("cancelEditBtn").style.display = "none";
+}
+
+document.getElementById("saveBtn").addEventListener("click", async ()=>{
+  const name = document.getElementById("pName").value.trim();
+  const category = document.getElementById("pCategory").value.trim() || "General";
+  const price = Number(document.getElementById("pPrice").value);
+  const description = document.getElementById("pDescription").value.trim();
+  const image = document.getElementById("pImage").value.trim();
+  const inStock = document.getElementById("pStock").value === "true";
+
+  if(!name || !price){
+    showToast("Please enter at least a name and price", true);
+    return;
+  }
+
+  const data = { name, category, price, description, image, inStock };
+
+  try{
+    if(editingId){
+      await updateProduct(editingId, data);
+      showToast("Item updated");
+    } else {
+      await addProduct(data);
+      showToast("Item added to storefront");
+    }
+    resetForm();
+  }catch(err){
+    console.error(err);
+    showToast("Could not save item — check your Firebase config", true);
+  }
+});
+
+// ---------- Toast ----------
+let toastTimer;
+function showToast(msg, isError){
+  const toast = document.getElementById("toast");
+  toast.textContent = msg;
+  toast.classList.toggle("error", !!isError);
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> toast.classList.remove("show"), 3000);
+}
+</script>
+</body>
+</html>
